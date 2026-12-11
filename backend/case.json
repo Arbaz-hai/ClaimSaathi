@@ -1,0 +1,42 @@
+{
+  "id": "CL-2048",
+  "member": "Ananya Rao",
+  "hospital": "Lotus Community Hospital",
+  "bill": 80000,
+  "receipt": 80000,
+  "policy_limit": 500000,
+  "hospital_policy": {
+    "clause": "H-2",
+    "required": [
+      "bill",
+      "receipt",
+      "discharge",
+      "identity"
+    ]
+  },
+  "payout_policy": {
+    "clause": "P-4",
+    "require_hospital_packet": true,
+    "require_insurer_approval": true
+  },
+  "identity_reference": "SAMPLE-ID-2048",
+  "records": {
+    "bill": {
+      "claim": "CL-2048",
+      "member": "Ananya Rao",
+      "hospital": "Lotus Community Hospital",
+      "amount": 80000
+    },
+    "receipt": {
+      "claim": "CL-2048",
+      "member": "Ananya Rao",
+      "hospital": "Lotus Community Hospital",
+      "amount": 80000
+    },
+    "discharge": {
+      "claim": "CL-2048",
+      "member": "Ananya Rao",
+      "hospital": "Lotus Community Hospital"
+    }
+  }
+}

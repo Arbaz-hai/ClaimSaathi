@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 410" role="img" aria-labelledby="title desc"><title id="title">Claim handoff pipeline</title><desc id="desc">Intake checks lead to a missing-document question. A matching document and patient permission create a packet. Hospital approval unlocks payout confirmation.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L9 5 L0 10z" fill="#438169"/></marker></defs><rect width="1000" height="410" rx="20" fill="#f4f7f2"/><g font-family="Arial,Helvetica,sans-serif" fill="#193d32">
+<text x="28" y="44" font-size="29" fill="#193d32" font-weight="700">From a missing document to a settled claim</text>
+<rect x="28" y="73" width="284" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
+<text x="44" y="102" font-size="20" fill="#193d32" font-weight="700">1   Intake</text>
+<text x="44" y="128" font-size="15" fill="#496156" font-weight="400">Review the voice transcript</text>
+<text x="44" y="149" font-size="15" fill="#496156" font-weight="400">Retrieve the fictional case</text>
+<rect x="358" y="73" width="284" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
+<text x="374" y="102" font-size="20" fill="#193d32" font-weight="700">2   Document checks</text>
+<text x="374" y="128" font-size="15" fill="#496156" font-weight="400">Compare the case records</text>
+<text x="374" y="149" font-size="15" fill="#496156" font-weight="400">Ask for the missing sample ID</text>
+<rect x="688" y="73" width="284" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
+<text x="704" y="102" font-size="20" fill="#193d32" font-weight="700">3   Patient consent</text>
+<text x="704" y="128" font-size="15" fill="#496156" font-weight="400">Verify the attached sample</text>
+<text x="704" y="149" font-size="15" fill="#496156" font-weight="400">Ask permission to share</text>
+<path d="M312 120H350" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M642 120H680" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M830 168V218" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
+<rect x="688" y="226" width="284" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
+<text x="704" y="255" font-size="20" fill="#193d32" font-weight="700">4   Hospital approval</text>
+<text x="704" y="281" font-size="15" fill="#496156" font-weight="400">Both inboxes show the packet</text>
+<text x="704" y="302" font-size="15" fill="#496156" font-weight="400">Hospital forwards it to Paytm</text>
+<rect x="358" y="226" width="284" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
+<text x="374" y="255" font-size="20" fill="#193d32" font-weight="700">5   Payout review</text>
+<text x="374" y="281" font-size="15" fill="#496156" font-weight="400">Insurer rule sets the amount</text>
+<text x="374" y="302" font-size="15" fill="#496156" font-weight="400">Paytm confirms the payout</text>
+<rect x="28" y="226" width="284" height="95" rx="12" fill="#1b493b" stroke="#abcdba"/>
+<text x="44" y="255" font-size="20" fill="#fff" font-weight="700">6   Patient result</text>
+<text x="44" y="281" font-size="15" fill="#daebdd" font-weight="400">SQLite records settlement</text>
+<text x="44" y="302" font-size="15" fill="#daebdd" font-weight="400">Patient desk shows ₹80,000</text>
+<path d="M688 273H652" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
+<path d="M358 273H322" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
+<text x="30" y="370" font-size="17" fill="#193d32" font-weight="400">A mismatched identity file returns to document upload. A declined handoff stays on hold.</text>
+</g></svg>

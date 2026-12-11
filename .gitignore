@@ -38,3 +38,6 @@ npm-debug.log*
 pnpm-debug.log*
 
 .vercel
+
+.venv/
+__pycache__/
