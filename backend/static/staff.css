@@ -1,0 +1,126 @@
+.staff main {
+  width: 100%;
+}
+.staff .cw-body {
+  max-width: 1250px;
+}
+.staff header a,
+.staff-entry {
+  font-weight: 600;
+  color: #245e46;
+}
+.staff-logo,
+.staff-doc,
+.staff-event,
+.staff-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.staff-logo {
+  font-size: 20px;
+}
+.staff-login {
+  max-width: 440px;
+}
+.staff-login form,
+.staff-login label,
+.staff-grid > section {
+  display: grid;
+  gap: 12px;
+}
+.staff-login label {
+  font-weight: 600;
+  gap: 5px;
+}
+.staff-login select,
+.staff-login form input {
+  padding: 10px;
+  border: 1px solid #c3cec5;
+  border-radius: 7px;
+}
+.staff-button,
+.staff form .staff-button {
+  border: 1px solid #b7c8bc;
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-weight: 600;
+}
+.staff-button.primary {
+  background: #215243;
+  color: white;
+}
+.staff-grid {
+  display: grid;
+  grid-template-columns: minmax(230px, 1fr) minmax(0, 2fr);
+  gap: 20px;
+  align-items: start;
+}
+.staff-case {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border-top: 1px solid #dde5dd;
+}
+.staff-case.selected {
+  background: #e7efe3;
+  border-radius: 6px;
+}
+.staff-case span,
+.staff-case time,
+.staff-event time {
+  font-size: 12px;
+  color: #4d6657;
+}
+.staff-heading {
+  justify-content: space-between;
+}
+.staff-heading button {
+  font-size: 13px;
+  text-decoration: underline;
+}
+.staff h3 {
+  font-size: 22px;
+  margin-top: 20px;
+}
+.staff-doc,
+.staff-event {
+  border-top: 1px solid #dce5dd;
+  padding: 12px 0;
+}
+.staff-doc small {
+  display: block;
+  font-size: 12px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.staff-doc strong,
+.staff-event time {
+  margin-left: auto;
+}
+.staff-doc strong {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.staff-event + .staff-button {
+  margin-top: 14px;
+}
+.staff-entry {
+  margin-left: auto;
+  margin-right: 18px;
+}
+@media (max-width: 760px) {
+  .staff-grid {
+    grid-template-columns: 1fr;
+  }
+  .staff-event {
+    flex-wrap: wrap;
+  }
+  .staff .cw-title {
+    align-items: start;
+  }
+  .staff-entry {
+    margin-right: 6px;
+  }
+}

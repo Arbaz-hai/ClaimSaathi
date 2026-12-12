@@ -1,0 +1,3 @@
+<!doctype html><html lang="{{ lang|default('en') }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}ClaimIT · Claim desk{% endblock %}</title><link rel="stylesheet" href="/static/workspace.css"><link rel="stylesheet" href="/static/staff.css"><link rel="stylesheet" href="/static/pages.css"></head>
+<body class="cw"><main><header><a class="brand" href="/">ClaimIT</a><nav><a href="/patient/desk" {% if claim is defined %}aria-current="page"{% endif %}>Patient claim desk</a> <a href="/departments">Department accounts</a></nav></header><section class="cw-body">
+{% if error %}<p role="alert" class="cw-alert">{{ error }}</p>{% endif %}{% block body %}{% endblock %}</section></main></body></html>

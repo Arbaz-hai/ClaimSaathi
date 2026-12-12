@@ -1,9 +1,0 @@
-packages: []
-dangerouslyAllowAllBuilds: true
-onlyBuiltDependencies:
-  - '@prisma/client'
-  - '@prisma/engines'
-  - prisma
-  - esbuild
-  - sharp
-  - unrs-resolver
