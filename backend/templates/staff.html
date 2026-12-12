@@ -1,14 +1,125 @@
 {% extends "base.html" %}
-{% block title %}ClaimIT · Department accounts{% endblock %}
+{% block title %}Staff portal · ClaimIT{% endblock %}
+{% macro form_fields() %}
+<input type="hidden" name="department" value="{{ register.role }}">
+<input type="hidden" name="version" value="{{ packet.version }}">
+{% endmacro %}
 {% block body %}
-{% set desk='/workspace/staff/desk' %}
-<div class="staff"><div class="cw-title"><h1>{{ ('Hospital administration' if register.role=='hospital' else 'Paytm payout department') if register else 'Department sign-in' }}</h1>{% if register %}<form method="post" action="{{ desk }}/logout"><button>Sign out</button></form>{% endif %}</div>
-{% if not register %}<section class="cw-card staff-login"><h2>Choose your account</h2><form method="post" action="{{ desk }}/login"><label for="role">Department</label><select id="role" name="role"><option value="hospital">Hospital administration</option><option value="paytm">Paytm payout department</option></select><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"><details><summary>Local demo passwords</summary><p>Hospital · <code>HospitalDemo2048</code><br>Paytm · <code>PaytmDemo2048</code></p></details><button>Sign in</button></form></section>
+{% if not register %}
+<section class="login-layout">
+  <div class="login-art" role="img" aria-label="Hillside hospital at sunrise"></div>
+  <div class="login-wrap">
+    <div class="login">
+      <span class="tile mint">{{ icon('Building2',25) }}</span>
+      <h1>Staff sign-in</h1>
+      <p>Review patient files and manage claim handoffs.</p>
+      <form method="post" action="{{ desk }}/login">
+        <label for="role">Department</label>
+        <select id="role" name="role">
+          <option value="hospital" {% if role=='hospital' %}selected{% endif %}>Hospital administration</option>
+          <option value="paytm" {% if role=='paytm' %}selected{% endif %}>Paytm payout department</option>
+        </select>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password">
+        <button class="btn">Sign in {{ icon('ArrowRight',18) }}</button>
+      </form>
+      {% if demo.hospital or demo.paytm %}
+      <details class="demo-access"><summary>Local demo passwords {{ icon('ChevronDown',16) }}</summary>
+        {% if demo.hospital %}<p>Hospital <code>HospitalDemo2048</code></p>{% endif %}
+        {% if demo.paytm %}<p>Paytm <code>PaytmDemo2048</code></p>{% endif %}
+      </details>
+      {% endif %}
+    </div>
+  </div>
+</section>
 {% else %}
-<section class="cw-card inbox" aria-label="Department notifications"><h2>Notifications <small>{{ register.notifications|length }}</small></h2>
-{% for notice in register.notifications %}<a class="staff-doc" href="?packet={{ notice.packet }}"><div><b>{{ notice.message }}</b><small>Packet {{ notice.packet|upper }} · {{ notice.time|ist }}</small></div><strong>Open packet →</strong></a>{% else %}<p>No pending packets.</p>{% endfor %}</section>
-<script src="/static/updates.js" defer data-source="/workspace/staff/packets" data-method="GET" data-field="version" data-version="{{ register.version }}"></script>
-<div class="staff-grid"><aside class="cw-card"><div class="staff-heading"><h2>Shared register</h2><a href="{{ desk }}?packet={{ packet.id }}">Refresh</a></div>{% for row in register.packets %}<a class="staff-case {{ 'selected' if packet.id==row.id }}" href="?packet={{ row.id }}"><b>{{ register.patient.member }}</b><span>{{ 'Example packet' if row.id=='EXAMPLE-2048' else row.id|upper }}</span><time>{{ row.received|ist }}</time></a>{% endfor %}</aside><section><article class="cw-card"><small>{{ register.patient.id }} · FICTIONAL PATIENT</small><h2>{{ register.patient.member }}</h2><p>{{ register.patient.hospital }} · ₹{{ '{:,}'.format(register.patient.bill) }}</p><p>Packet {{ packet.id|upper }}</p><h3>Patient documents</h3>
-{% for key,label in [('medical','Patient claim file'),('identity','Patient identity record')] %}<a class="staff-doc" target="_blank" rel="noreferrer" href="/workspace/staff/packets/{{ packet.id }}/files/{{ key }}"><b>{{ label }}</b><strong>Open file ↗</strong></a>{% endfor %}</article>
-<article class="cw-card"><h2>Packet history</h2>{% for key,label in [('attached','Identity attached'),('received','Shared with both departments'),('hospital','Hospital review recorded'),('paytm','Payout review recorded')] %}<div class="staff-event">{{ label }}<time>{{ packet[key]|ist if packet[key] else ('Time unavailable' if key=='attached' else 'Pending') }}</time></div>{% endfor %}<form method="post" action="{{ desk }}/review/{{ packet.id }}"><input type="hidden" name="department" value="{{ register.role }}"><button {% if packet[register.role] or (register.role=='paytm' and not packet.hospital) %}disabled{% endif %}>{{ 'Approve and forward to Paytm' if register.role=='hospital' else 'Confirm simulated payout' }}</button></form>{% if register.role=='paytm' and not packet.hospital %}<p>Hospital review is required before payout review.</p>{% endif %}</article></section></div>{% endif %}</div>
+{% set hospital=register.role=='hospital' %}
+{% set ready=packet.queue==register.role %}
+{% set labels={'patient':'Patient action needed','hospital':'Hospital review','paytm':'Payout review','complete':'Settled'} %}
+<section class="wrap workspace">
+  <div class="page-title">
+    <div><div class="eyebrow">{{ icon('Building2',18) }} Staff portal</div><h1>{{ 'Hospital' if hospital else 'Paytm payout' }} desk</h1></div>
+    <div class="desk-options">
+    {% if hospital %}<button class="btn compact" data-dialog="new-claim">{{ icon('FileText',17) }} Create claim</button>{% endif %}
+    <form method="post" action="{{ desk }}/logout?role={{ 'paytm' if hospital else 'hospital' }}">
+      <button class="btn secondary compact">{{ icon('RefreshCw',16) }} Switch to {{ 'Paytm' if hospital else 'hospital' }}</button>
+    </form>
+    </div>
+  </div>
+  <div class="staff-layout">
+    <aside class="panel inbox" aria-label="Department notifications">
+      <div class="section-heading"><h2>{{ icon('Bell') }} Inbox</h2><span class="live" data-live role="status">Live</span></div>
+      <label class="search">{{ icon('Search',17) }}<input id="find-case" placeholder="Find a packet or patient" aria-label="Search inbox"></label>
+      <div class="filters" aria-label="Queue filters">
+        <button data-filter="all" aria-pressed="true">All {{ register.packets|length }}</button>
+        <button data-filter="ready" aria-pressed="false">To review {{ register.packets|selectattr('queue','equalto',register.role)|list|length }}</button>
+        <button data-filter="complete" aria-pressed="false">Settled</button>
+      </div>
+      <div class="queue" data-role="{{ register.role }}">
+      {% for row in register.packets %}
+        <a href="{{ desk }}?packet={{ row.id }}#case" class="queue-item" data-state="{{ row.queue }}" {% if row.id==packet.id %}aria-current="true"{% endif %}>
+          <div class="between"><strong>{{ row.patient.member }}</strong><b>₹{{ row.patient.bill|inr }}</b></div>
+          <small>{{ row.patient.id }} · {{ row.id|upper }} · {{ row.updated|ist }}</small>
+          <span class="queue-status {{ 'actionable' if row.queue==register.role }}">{{ row.message or labels[row.queue] }}</span>
+        </a>
+      {% endfor %}
+      </div>
+      <p hidden id="empty">No matching packets.</p>
+    </aside>
+    <div class="stack" id="case">
+      <section class="panel">
+        <div class="section-heading">
+          <small>{{ packet.patient.id }} · {{ packet.id|upper }}</small>
+          <span class="badge {{ packet.queue }}">{{ labels[packet.queue] }}</span>
+        </div>
+        <h2 class="member">{{ packet.patient.member }}</h2>
+        <p>{{ packet.patient.hospital }} · Reimbursement · <b>₹{{ packet.patient.bill|inr }}</b></p>
+        <div class="files">
+          {% for key,label,desc in [('medical','Patient claim file','Bill, receipt and discharge summary'),('identity','Identity record','Sample patient registration')] %}
+            <a target="_blank" rel="noopener" href="/workspace/staff/packets/{{ packet.id }}/files/{{ key }}">{{ icon('FileText',21) }}<span>{{ label }}<small>{{ desc }}</small></span>{{ icon('ArrowUpRight',17) }}</a>
+          {% endfor %}
+        </div>
+        {% if packet.event in ('resubmitted','recheck','identity_requested','consent_requested') %}<p class="return-note">{{ events[packet.event][0] }}</p>{% endif %}
+        {% if ready %}
+        <form method="post" action="{{ desk }}/review/{{ packet.id }}" class="actions">
+          {{ form_fields() }}<button class="btn">{{ 'Approve and forward to Paytm' if hospital else 'Confirm simulated payout' }}{{ icon('ArrowRight',18) }}</button>
+          {% if packet.active %}<button type="button" class="btn secondary" data-dialog="return-form">Request correction</button>{% endif %}
+        </form>
+        {% elif packet.queue=='complete' %}<p class="success">{{ icon('CircleCheck',18) }} Simulated payout confirmed.</p>
+          <a class="text-link" href="/workspace/staff/packets/{{ packet.id }}/files/statement" download>{{ icon('Download',16) }} Download summary</a>
+        {% elif packet.queue=='patient' %}<p>Waiting for the patient to resubmit this packet.</p>
+        {% elif hospital %}<p class="success">{{ icon('CircleCheck',18) }} Forwarded to the Paytm payout desk.</p>
+        {% else %}<button disabled class="btn">Confirm simulated payout</button><p class="hint">Hospital approval is required before payout.</p>{% endif %}
+      </section>
+      <section class="panel"><div class="section-heading"><h2>Packet history</h2><button class="quiet" data-print>{{ icon('Printer',16) }} Print</button></div>{{ history_list(history) }}</section>
+    </div>
+  </div>
+</section>
+{% if hospital %}
+<dialog id="new-claim" aria-labelledby="new-title">
+  <div class="dialog-head"><h2 id="new-title">Create a demo claim</h2><button class="icon-btn" data-close aria-label="Close">{{ icon('X') }}</button></div>
+  <p>Generate a fictional set of hospital records. Both desks will see the claim once the patient shares it.</p>
+  <form class="case-form" method="post" action="{{ desk }}/create">
+    <label>Demo patient<select name="member">{% for name in members %}<option>{{ name }}</option>{% endfor %}</select></label>
+    <label>Bill amount (₹)<input type="number" min="100" max="500000" step="1" name="amount" required value="42500"></label>
+    <button class="btn">Generate patient code {{ icon('ArrowRight',18) }}</button>
+  </form>
+</dialog>
+{% endif %}
+{% if ready and packet.active %}
+<dialog id="return-form">
+  <div class="dialog-head"><h2>Request correction</h2><button class="icon-btn" data-close aria-label="Close">{{ icon('X') }}</button></div>
+  <p>{{ 'Choose what the patient needs to update. Review will pause until they share this packet again.' if hospital else 'Send this claim back to the hospital for another review. Payout will pause until the hospital approves again.' }}</p>
+  <form method="post" action="{{ desk }}/review/{{ packet.id }}">
+    {{ form_fields() }}
+    {% if hospital %}
+    <label class="option"><input type="radio" required name="action" value="identity_requested"> Request a fresh identity record</label>
+    <label class="option"><input type="radio" required name="action" value="consent_requested"> Ask the patient to confirm consent again</label>
+    {% else %}<input type="hidden" name="action" value="recheck">{% endif %}
+    <button class="btn">{{ icon('CornerUpLeft',17) }} Send to {{ 'patient' if hospital else 'hospital' }}</button>
+  </form>
+</dialog>
+{% endif %}
+<script src="/static/updates.js" defer data-source="/workspace/staff/progress" data-field="version" data-version="{{ register.version }}"></script>
+{% endif %}
 {% endblock %}

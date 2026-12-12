@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t('Help centre','सहायता') }} · ClaimIT{% endblock %}
+{% block body %}
+<section class="wrap workspace">
+  <div class="page-title"><div><a class="crumb" href="/">{{ icon('ArrowLeft',16) }}{{ t('Home','होम') }}</a><h1>{{ t('Help centre','सहायता') }}</h1></div></div>
+  <div class="layout">
+    <section class="panel faq">
+      {% for key,question,answer in [
+        ('code',t('Where do I enter a hospital code?','अस्पताल का कोड कहाँ डालें?'),t('In My claim, choose Enter claim code. Each code opens one fictional record and expires after 24 hours. If a claim is already in review, complete it first or open a separate browser profile.','मेरा दावा में दावा कोड डालें चुनें। कोड एक बार इस्तेमाल होता है और 24 घंटे तक मान्य है। पहले से चल रही समीक्षा पूरी करें या अलग ब्राउज़र प्रोफ़ाइल खोलें।')),
+        ('claim',t('How do I check my claim?','दावा कैसे जाँचें?'),t('Open My claim and say “My health insurance claim is pending.” Check the transcript and send it. You can also type your question or select the suggested example.','मेरा दावा खोलें और बोलें “मेरा स्वास्थ्य बीमा दावा लंबित है।” लिखे हुए जवाब की जाँच करके भेजें। आप टाइप भी कर सकते हैं।')),
+        ('upload',t('Why was my upload rejected?','मेरी फ़ाइल क्यों स्वीकार नहीं हुई?'),t('The demo checks for an exact copy of the sample identity record. Choose Use sample ID to attach it directly. Your bill and receipt are already on file.','डेमो नमूना पहचान रिकॉर्ड से हूबहू मिलान करता है। नमूना आईडी जोड़ें चुनें। बिल और रसीद पहले से फ़ाइल में हैं।')),
+        ('voice',t('How do I use the microphone?','माइक्रोफ़ोन कैसे इस्तेमाल करें?'),t('Allow microphone access in your browser. Choose Start speaking, speak clearly and stop recording. Each recording lasts up to 30 seconds. The first transcription may take longer while Whisper downloads.','ब्राउज़र में माइक्रोफ़ोन की अनुमति दें। बोलें और रिकॉर्डिंग रोकें। आप 30 सेकंड तक बोल सकते हैं। पहली बार व्हिस्पर डाउनलोड होने में समय लग सकता है।')),
+        ('review',t('Who reviews my documents?','मेरे दस्तावेज़ कौन जाँचता है?'),t('After you consent, both demo desks can see the packet. Hospital staff can request a correction or forward it. Paytm can confirm the simulated payout or ask for another hospital review. Follow the timeline in My claim.','आपकी अनुमति के बाद दोनों डेमो विभाग फ़ाइल देख सकते हैं। अस्पताल सुधार माँग सकता है या फ़ाइल आगे भेज सकता है। पेटीएम डेमो भुगतान की पुष्टि या दोबारा समीक्षा का अनुरोध कर सकता है।')),
+        ('privacy',t('Where does my information go?','मेरी जानकारी कहाँ जाती है?'),t('Use fictional documents only. This local demo stores case state and event times in SQLite. Whisper processes recordings on this computer. The app checks the sample file’s fingerprint and serves the matching sample to staff.','केवल काल्पनिक दस्तावेज़ चुनें। डेमो दावे की स्थिति और समय स्थानीय SQLite में रखता है। व्हिस्पर इसी कंप्यूटर पर चलता है। स्टाफ को मिलान किया हुआ नमूना दिखता है।'))
+      ] %}
+      <details id="{{ key }}" {% if key=='claim' %}open{% endif %}><summary>{{ question }}{{ icon('ChevronDown',18) }}</summary><p>{{ answer }}</p>
+        {% if key=='privacy' and provider %}<p>{{ t('Optional cloud classification is enabled for unfamiliar intake phrases.','अपरिचित सवालों के लिए क्लाउड सेवा चालू है।') }}</p>{% endif %}
+      </details>
+      {% endfor %}
+    </section>
+    <aside class="panel detail">
+      <h2>{{ t('Try the full demo','पूरा डेमो आज़माएँ') }}</h2>
+      <p>{{ t('Share a sample claim, then open the staff portal to approve it as the hospital and confirm it as Paytm. Switch accounts between reviews.','नमूना दावा साझा करें। पहले स्टाफ पोर्टल में अस्पताल की स्वीकृति दें, फिर खाता बदलकर पेटीएम से पुष्टि करें।') }}</p>
+      <a class="btn" href="/patient/desk">{{ t('My claim','मेरा दावा') }}{{ icon('ArrowRight',17) }}</a>
+    </aside>
+  </div>
+</section>
+{% endblock %}

@@ -28,10 +28,15 @@ class ClaimWorkflowTests(unittest.TestCase):
         state = graph.invoke({**state, "digest": hashlib.sha256(SAMPLE).hexdigest()})
         self.assertEqual(state["stage"], "review")
         self.assertEqual(graph.invoke({**state, "answer": "yes"})["payout"], 0)
+
     def test_spoken_permission_after_upload(self):
         state = graph.invoke({**fresh(), "answer": "pending claim"})
         state = graph.invoke({**state, "digest": hashlib.sha256(SAMPLE).hexdigest()})
         for answer in ("Yes, please go ahead.", "हाँ, भेज दीजिए।"):
-            self.assertEqual(graph.invoke({**state, "answer": answer})["stage"], "await_hospital")
+            self.assertEqual(
+                graph.invoke({**state, "answer": answer})["stage"], "await_hospital"
+            )
         for answer in ("yes, but wait", "don't send it", "अभी नहीं"):
-            self.assertEqual(graph.invoke({**state, "answer": answer})["stage"], "consent")
+            self.assertEqual(
+                graph.invoke({**state, "answer": answer})["stage"], "consent"
+            )

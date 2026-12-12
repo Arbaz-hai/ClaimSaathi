@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Patient code · ClaimIT{% endblock %}
+{% block body %}
+<div class="wrap workspace">
+  <section class="panel issued">
+    <div class="eyebrow">{{ icon('ShieldCheck',18) }} Hospital desk · {{ case.id }}</div>
+    <h1>Patient code</h1>
+    <p>{{ case.member }} · ₹{{ case.bill|inr }}<br>{{ case.hospital }} · {{ case.issued|ist }}</p>
+    <div class="code-block"><code>{{ code }}</code><button class="quiet" data-copy>{{ icon('ClipboardList',17) }} Copy</button></div>
+    <p>This code works once within 24 hours. Copy it before leaving this page. In <b>My claim</b>, choose <b>Enter claim code</b> to open the patient’s records.</p>
+    <p class="hint">If a different claim is in progress, use another browser profile for this patient.</p>
+    <div class="actions">
+      <a class="btn" href="/patient/desk">Open patient desk {{ icon('ArrowRight',18) }}</a>
+      <a class="btn secondary" href="{{ desk }}">Back to inbox</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% macro icon(name,size=20) -%}
+<svg class="icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" aria-hidden="true"><use href="/static/icons.svg#{{ name }}"/></svg>
+{%- endmacro %}
+
+{% macro fields() -%}
+<input type="hidden" name="revision" value="{{ claim.revision }}">
+<input type="hidden" name="lang" value="{{ lang }}">
+{%- endmacro %}
+
+{% macro badge() -%}
+<span class="badge {{ claim.stage }}">{{ t(*stages[claim.stage]) }}</span>
+{%- endmacro %}
+
+{% macro history_list(items) %}
+<ol class="timeline">
+  {% for event in items|reverse %}
+  <li><span>{{ t(*events[event.kind]) }}</span><time datetime="{{ event.stamp }}">{{ event.stamp|ist }}</time></li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro composer() %}
+<form method="post" action="/patient/turn" class="composer">
+  {{ fields() }}
+  <input id="answer" name="answer" required maxlength="1000" type="text" autocomplete="off"
+         aria-label="{{ t('Your answer','आपका जवाब') }}" placeholder="{{ t('Type or review your answer…','अपना जवाब लिखें या जाँचें…') }}">
+  <button id="send" class="send" aria-label="{{ t('Send answer','जवाब भेजें') }}">{{ icon('ArrowUp',22) }}</button>
+</form>
+<p id="voice-status" class="statusline" role="status"></p>
+{% if provider %}<p class="hint">{{ t('Unrecognised intake text can be sent to the configured AI provider.','अपरिचित सवाल चुनी गई एआई सेवा को भेजे जा सकते हैं।') }}</p>{% endif %}
+{% endmacro %}
+
+{% macro mic() %}
+<button id="mic" class="btn" type="button" data-stop="{{ t('Stop recording','रिकॉर्डिंग रोकें') }}">{{ icon('Mic',19) }}<span>{{ t('Speak your answer','अपना जवाब बोलें') }}</span></button>
+{% endmacro %}
+
+{% macro sample() %}
+<form method="post" action="/patient/turn" class="suggestion">
+  {{ fields() }}
+  <button name="answer" value="pending claim">{{ icon('MessageSquareText',17) }}{{ t('My health insurance claim is pending.','मेरा स्वास्थ्य बीमा दावा लंबित है।') }}{{ icon('ArrowUpRight',16) }}</button>
+</form>
+{% endmacro %}
+
+{% macro upload() %}
+<div class="upload">
+  <form method="post" action="/patient/sample">{{ fields() }}
+    <button class="btn">{{ icon('FileText') }}{{ t('Use sample ID','नमूना आईडी जोड़ें') }}</button>
+  </form>
+  <form method="post" enctype="multipart/form-data" action="/patient/document">
+    {{ fields() }}
+    <label class="btn secondary file-picker">{{ icon('Upload',18) }}{{ t('Upload file','फ़ाइल चुनें') }}
+      <input type="file" id="identity-upload" name="document" accept=".pdf,.txt" required>
+    </label>
+    <noscript><button class="btn">{{ t('Send file','फ़ाइल भेजें') }}</button></noscript>
+  </form>
+</div>
+<p class="hint">{{ t('Use the fictional sample only.','केवल काल्पनिक नमूना चुनें।') }} <a href="/workspace/sample" download>{{ t('Get sample ID','नमूना लें') }} {{ icon('Download',14) }}</a></p>
+{% endmacro %}
+
+{% macro progress() %}
+{% set current={'start':0,'review':0,'upload':0,'consent':1,'await_hospital':2,'await_paytm':3,'complete':4}[claim.stage] %}
+<ol class="steps">
+  {% for item in [('Documents','दस्तावेज़'),('Permission','अनुमति'),('Hospital','अस्पताल'),('Payout','भुगतान')] %}
+  <li class="{{ 'done' if loop.index0<current else 'now' if loop.index0==current }}" {% if loop.index0==current %}aria-current="step"{% endif %}>
+    <span>{{ icon('Check',16) if loop.index0<current else loop.index }}</span>{{ t(*item) }}
+  </li>
+  {% endfor %}
+</ol>
+{% endmacro %}
+
+{% macro documents() %}
+<div class="doclist">
+{% for key,en,hi,page in [('bill','Itemised hospital bill','अस्पताल का बिल',2),('receipt','Payment receipt','भुगतान रसीद',3),('discharge','Discharge summary','डिस्चार्ज सारांश',1),('identity','Identity record','पहचान रिकॉर्ड',0)] %}
+  {% set ready=claim.identity if key=='identity' else (key in claim.verified if claim.verified is defined else true) %}
+  <div class="docrow">
+    {{ icon('FileText',20) }}<span>{{ t(en,hi) }}</span>
+    {% if ready %}
+      {{ icon('CircleCheck',18) }}
+      <a href="{{ '/patient/medical#page='~page if page else '/patient/identity' }}" target="_blank" rel="noopener" aria-label="{{ t('View','देखें') }} {{ t(en,hi) }}">{{ icon('ArrowUpRight',18) }}</a>
+    {% else %}<small class="missing">{{ t('Missing','चाहिए') }}</small>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endmacro %}

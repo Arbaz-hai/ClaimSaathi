@@ -1,36 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 522" role="img" aria-labelledby="title desc"><title id="title">ClaimIT system architecture</title><desc id="desc">Three browser desks use one FastAPI service. Python coordinates local transcription, claim rules, staff approvals and SQLite persistence.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L9 5 L0 10z" fill="#438169"/></marker></defs><rect width="1000" height="522" rx="20" fill="#f4f7f2"/><g font-family="Arial,Helvetica,sans-serif" fill="#193d32">
-<text x="28" y="44" font-size="29" fill="#193d32" font-weight="700">ClaimIT system architecture</text>
-<rect x="28" y="70" width="294" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
-<text x="44" y="99" font-size="20" fill="#193d32" font-weight="700">Patient desk</text>
-<text x="44" y="125" font-size="15" fill="#496156" font-weight="400">Voice, answers and uploads</text>
-<rect x="353" y="70" width="294" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
-<text x="369" y="99" font-size="20" fill="#193d32" font-weight="700">Hospital account</text>
-<text x="369" y="125" font-size="15" fill="#496156" font-weight="400">Documents and approval</text>
-<rect x="678" y="70" width="294" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
-<text x="694" y="99" font-size="20" fill="#193d32" font-weight="700">Payout account</text>
-<text x="694" y="125" font-size="15" fill="#496156" font-weight="400">Review and confirmation</text>
-<path d="M175 165V196" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M500 165V196" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M825 165V196" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
-<rect x="28" y="199" width="944" height="95" rx="12" fill="#1b493b" stroke="#abcdba"/>
-<text x="44" y="228" font-size="20" fill="#fff" font-weight="700">FastAPI  /  Jinja pages and HTTP endpoints</text>
-<text x="44" y="254" font-size="15" fill="#daebdd" font-weight="400">Session cookies associate each request with a patient or a signed-in department.</text>
-<text x="44" y="275" font-size="15" fill="#daebdd" font-weight="400">Patient updates use a revision check. Staff approvals run inside a SQLite transaction.</text>
-<path d="M175 294V329" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M500 294V329" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
-<path d="M825 294V329" fill="none" stroke="#438169" stroke-width="2.5" marker-end="url(#arrow)"/>
-<rect x="28" y="333" width="294" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
-<text x="44" y="362" font-size="20" fill="#193d32" font-weight="700">Voice</text>
-<text x="44" y="388" font-size="15" fill="#496156" font-weight="400">Local Whisper on CPU</text>
-<text x="44" y="409" font-size="15" fill="#496156" font-weight="400">Device speech or Hindi audio</text>
-<rect x="353" y="333" width="294" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
-<text x="369" y="362" font-size="20" fill="#193d32" font-weight="700">Claim workflow</text>
-<text x="369" y="388" font-size="15" fill="#496156" font-weight="400">LangGraph intake and checks</text>
-<text x="369" y="409" font-size="15" fill="#496156" font-weight="400">Python review and payout rules</text>
-<rect x="678" y="333" width="294" height="95" rx="12" fill="#fff" stroke="#abcdba"/>
-<text x="694" y="362" font-size="20" fill="#193d32" font-weight="700">Persistence</text>
-<text x="694" y="388" font-size="15" fill="#496156" font-weight="400">SQLite sessions and packets</text>
-<text x="694" y="409" font-size="15" fill="#496156" font-weight="400">Bundled sample PDFs on disk</text>
-<text x="30" y="476" font-size="16" fill="#193d32" font-weight="700">Optional connection</text>
-<text x="195" y="476" font-size="16" fill="#193d32" font-weight="400">LangChain can classify unfamiliar intake text with a configured OpenAI chat model.</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="880" viewBox="0 0 1120 880" role="img" aria-labelledby="title description">
+  <title id="title">Three desks share one Python service</title>
+  <desc id="description">Three browser sessions connect to a FastAPI service. Voice recognition, a patient graph and staff review logic use SQLite and local PDF output. Cloud classification is optional.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #133c35 }
+    .title { font-family: Georgia, serif; font-weight: bold; font-size: 34px }
+    .tag { font-size: 15px; font-weight: bold; letter-spacing: 1.8px; fill: #126453 }
+    .head { font-size: 22px; font-weight: bold }
+    .note { font-size: 19px; fill: #3c5c55 }
+    .card { fill: #fff; stroke: #ccded5; stroke-width: 1.5 }
+    .light { fill: #fff }
+    .sub { fill: #d9f4e8 }
+    .warm { fill: #934318 }
+    .rule { stroke: #186e60; stroke-width: 2.5; fill: none }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse"><path d="M0 0 L7 4 L0 8 Z" fill="#186e60"/></marker>
+  </defs>
+  <rect width="1120" height="880" rx="22" fill="#f8f8f2"/>
+  <text class="tag" x="40" y="43">CLAIMIT   /   SYSTEM ARCHITECTURE</text>
+  <text class="title" x="40" y="90">Three desks share one Python service</text>
+  <g transform="translate(36 125)">
+    <rect rx="15" width="332" height="121" fill="#e1f1e6" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Patient desk</text>
+    <text class="note" x="21" y="70">English or Hindi intake<tspan x="21" dy="26">ID upload and permission</tspan></text>
+  </g>
+  <g transform="translate(394 125)">
+    <rect rx="15" width="332" height="121" fill="#e1f1e6" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Hospital desk</text>
+    <text class="note" x="21" y="70">Issue codes, inspect files<tspan x="21" dy="26">Approve or request updates</tspan></text>
+  </g>
+  <g transform="translate(752 125)">
+    <rect rx="15" width="332" height="121" fill="#e1f1e6" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Payout desk</text>
+    <text class="note" x="21" y="70">Review approved packets<tspan x="21" dy="26">Confirm or request a recheck</tspan></text>
+  </g>
+  <path class="rule" d="M202 250V282" marker-end="url(#arrow)"/>
+  <path class="rule" d="M560 250V282" marker-end="url(#arrow)"/>
+  <path class="rule" d="M918 250V282" marker-end="url(#arrow)"/>
+  <rect x="36" y="288" width="1048" height="99" rx="15" fill="#104f43"/>
+  <text class="head light" x="60" y="327">FastAPI   /   Jinja templates and JSON endpoints</text>
+  <text class="note sub" x="60" y="361">Session cookies   ·   Role and revision checks   ·   Active review pages poll for changes every 2.5 seconds</text>
+  <path class="rule" d="M202 388V424" marker-end="url(#arrow)"/>
+  <path class="rule" d="M560 388V424" marker-end="url(#arrow)"/>
+  <path class="rule" d="M918 388V424" marker-end="url(#arrow)"/>
+  <g transform="translate(36 429)">
+    <rect rx="15" width="332" height="121" fill="#fff" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Voice processing</text>
+    <text class="note" x="21" y="70">Local faster-whisper on CPU<tspan x="21" dy="26">Editable patient transcript</tspan></text>
+  </g>
+  <g transform="translate(394 429)">
+    <rect rx="15" width="332" height="121" fill="#fff" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Patient workflow</text>
+    <text class="note" x="21" y="70">LangGraph checks the case<tspan x="21" dy="26">and asks the next question</tspan></text>
+  </g>
+  <g transform="translate(752 429)">
+    <rect rx="15" width="332" height="121" fill="#fff" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Staff decisions</text>
+    <text class="note" x="21" y="70">Python checks review order<tspan x="21" dy="26">and commits each decision</tspan></text>
+  </g>
+  <path class="rule" d="M560 551V592" marker-end="url(#arrow)"/>
+  <path class="rule" d="M918 551V592" marker-end="url(#arrow)"/>
+  <path class="rule" d="M805 551V573H673V592" marker-end="url(#arrow)"/>
+  <path class="rule" d="M395 526H381V573H202V592" stroke-dasharray="6 5" marker-end="url(#arrow)"/>
+  <g transform="translate(36 597)">
+    <rect rx="15" width="332" height="121" fill="#fff1de" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Optional classification</text>
+    <text class="note" x="21" y="70">LangChain and OpenAI<tspan x="21" dy="26">Unfamiliar intake text only</tspan></text>
+  </g>
+  <g transform="translate(394 597)">
+    <rect rx="15" width="332" height="121" fill="#e9f1f6" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">SQLite register</text>
+    <text class="note" x="21" y="70">Sessions, cases, approvals,<tspan x="21" dy="26">event history and settlement</tspan></text>
+  </g>
+  <g transform="translate(752 597)">
+    <rect rx="15" width="332" height="121" fill="#e9f1f6" stroke="#c4dcd2" stroke-width="1.5"/>
+    <text class="head" x="21" y="37">Document service</text>
+    <text class="note" x="21" y="70">ReportLab and sample PDFs<tspan x="21" dy="26">Case files and summaries</tspan></text>
+  </g>
+  <path class="rule" d="M728 658H747" marker-end="url(#arrow)"/>
+  <path d="M36 759H1084" stroke="#c4dcd2"/>
+  <text x="38" y="797" class="tag">DECISION BOUNDARY</text>
+  <text x="38" y="834" class="note">The model can classify a question. Hospital and payout reviewers authorize each simulated settlement.</text>
+</svg>

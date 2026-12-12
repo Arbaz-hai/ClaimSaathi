@@ -1,3 +1,43 @@
-<!doctype html><html lang="{{ lang|default('en') }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{% block title %}ClaimIT · Claim desk{% endblock %}</title><link rel="stylesheet" href="/static/workspace.css"><link rel="stylesheet" href="/static/staff.css"><link rel="stylesheet" href="/static/pages.css"></head>
-<body class="cw"><main><header><a class="brand" href="/">ClaimIT</a><nav><a href="/patient/desk" {% if claim is defined %}aria-current="page"{% endif %}>Patient claim desk</a> <a href="/departments">Department accounts</a></nav></header><section class="cw-body">
-{% if error %}<p role="alert" class="cw-alert">{{ error }}</p>{% endif %}{% block body %}{% endblock %}</section></main></body></html>
+{% from "ui.html" import icon,fields,badge,history_list,composer,mic,sample,upload,progress,documents with context %}
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fcfaf5">
+  <title>{% block title %}ClaimIT · {{ t('Health insurance claims','स्वास्थ्य बीमा दावे') }}{% endblock %}</title>
+  <link rel="icon" href="/static/mark.svg">
+  <link rel="stylesheet" href="/static/workspace.css">
+  {% if section=='staff' %}<link rel="stylesheet" href="/static/staff.css">{% endif %}
+  <script defer src="/static/interface.js"></script>
+</head>
+<body class="page-{{ section }}">
+  <a href="#main" class="skip">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/"><img src="/static/mark.svg" width="40" height="40" alt="">ClaimIT</a>
+      <nav aria-label="Main" id="main-nav">
+        {% for name,path,en,hi in [('home','/','Home','होम'),('patient','/patient/desk','My claim','मेरा दावा'),('documents','/patient/documents','Documents','दस्तावेज़'),('help','/help','Help centre','सहायता')] %}
+        <a href="{{ path }}" {% if name=="patient" and (section!="staff" or register) %}aria-label="{{ t('Patient claim desk','मेरा दावा') }}"{% endif %} {% if section==name %}aria-current="page"{% endif %}>{{ t(en,hi) }}</a>
+        {% endfor %}
+      </nav>
+      <div class="header-actions">
+        {% if section!='staff' %}
+          <a class="language" href="{{ '/patient/desk' if section=='patient' else request.url.path }}?lang={{ 'en' if lang=='hi' else 'hi' }}">{{ icon('Globe',17) }}{{ t('हिन्दी','English') }}</a>
+          <a href="/departments" class="staff-link">{{ icon('Building2',17) }}{{ t('Staff portal','स्टाफ पोर्टल') }}</a>
+        {% elif register %}
+          <form method="post" action="{{ desk }}/logout"><button class="staff-link">{{ icon('LogOut',16) }} Sign out</button></form>
+        {% else %}<a class="staff-link" href="/patient/desk">Patient claim desk {{ icon('ArrowUpRight',16) }}</a>{% endif %}
+        <button type="button" id="menu" aria-label="{{ t('Toggle navigation','मेन्यू') }}" aria-expanded="false" aria-controls="main-nav">{{ icon('Menu',23) }}</button>
+      </div>
+    </div>
+  </header>
+  <main id="main">
+    {% if error %}<p role="alert" class="wrap alert">{{ error }}</p>{% endif %}
+    {% block body %}{% endblock %}
+  </main>
+  <footer class="wrap footer"><span>{{ icon('ShieldCheck',17) }} {{ t('Demo workspace · Fictional records and simulated payouts','डेमो · काल्पनिक रिकॉर्ड और भुगतान') }}</span><a href="/help#privacy">{{ t('Privacy & data','गोपनीयता और डेटा') }}</a></footer>
+  {% if claim is defined and claim.stage in ['await_hospital','await_paytm'] %}
+    <script src="/static/updates.js" defer data-source="/workspace/progress" data-field="revision" data-version="{{ claim.revision }}"></script>
+  {% endif %}
+</body></html>
