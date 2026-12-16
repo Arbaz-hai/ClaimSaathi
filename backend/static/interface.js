@@ -38,12 +38,56 @@
   uploadField?.addEventListener("change", () => {
     if (uploadField.files.length) uploadField.form.requestSubmit();
   });
-  function openHelp() {
-    const target = document.getElementById(location.hash.slice(1));
-    if (target?.tagName === "DETAILS") target.open = true;
+  const help = document.querySelector(".help-search");
+  if (help) {
+    const input = help.querySelector("input");
+    const status = help.querySelector('[role="status"]');
+    const topics = [...document.querySelectorAll(".faq details")];
+    const language = document.querySelector(".language");
+    let previous;
+    function filterTopics() {
+      const query = input.value.trim().normalize().toLowerCase();
+      if (query && !previous) previous = topics.filter((topic) => topic.open);
+      const words = query.split(/\s+/);
+      let count = 0;
+      for (const topic of topics) {
+        const text = topic.textContent.normalize().toLowerCase();
+        topic.hidden = !words.every((word) => text.includes(word));
+        if (!topic.hidden) count++;
+        if (query) topic.open = !topic.hidden;
+        else if (previous) topic.open = previous.includes(topic);
+      }
+      if (!query) previous = null;
+      status.textContent = !query ? "" : count
+        ? `${status.dataset.count} · ${count}`
+        : status.dataset.none;
+    }
+    function openHelp() {
+      const target = topics.find((topic) => "#" + topic.id === location.hash);
+      language.hash = target ? location.hash : "";
+      if (!target) return;
+      input.value = "";
+      filterTopics();
+      for (const topic of topics) topic.open = topic === target;
+      target.scrollIntoView();
+    }
+    help.hidden = false;
+    input.addEventListener("input", filterTopics);
+    window.addEventListener("hashchange", openHelp);
+    let lastOpened;
+    for (const topic of topics) {
+      topic.addEventListener("toggle", () => {
+        if (topic.open && !input.value.trim()) lastOpened = topic;
+      });
+    }
+    language.addEventListener("click", () => {
+      const active = lastOpened?.open && !lastOpened.hidden
+        ? lastOpened
+        : topics.find((topic) => topic.open && !topic.hidden);
+      language.hash = active?.id || "";
+    });
+    openHelp();
   }
-  openHelp();
-  window.addEventListener("hashchange", openHelp);
 
   const search = document.querySelector("#find-case");
   if (search) {

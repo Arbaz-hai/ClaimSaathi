@@ -5,6 +5,11 @@
   <div class="page-title"><div><a class="crumb" href="/">{{ icon('ArrowLeft',16) }}{{ t('Home','होम') }}</a><h1>{{ t('Help centre','सहायता') }}</h1></div></div>
   <div class="layout">
     <section class="panel faq">
+      <div class="help-search" hidden>
+        <label for="help-query">{{ t('Search questions and answers','सवाल और जवाब खोजें') }}</label>
+        <input id="help-query" type="search" autocomplete="off" placeholder="{{ t('Try “upload” or “code”','“फ़ाइल” या “कोड” खोजें') }}">
+        <div role="status" data-count="{{ t('Matching topics','मिलते-जुलते विषय') }}" data-none="{{ t('No results. Try another word or clear your search.','कोई परिणाम नहीं मिला। दूसरा शब्द आज़माएँ या खोज हटाएँ।') }}"></div>
+      </div>
       {% for key,question,answer in [
         ('code',t('Where do I enter a hospital code?','अस्पताल का कोड कहाँ डालें?'),t('In My claim, choose Enter claim code. Each code opens one fictional record and expires after 24 hours. If a claim is already in review, complete it first or open a separate browser profile.','मेरा दावा में दावा कोड डालें चुनें। कोड एक बार इस्तेमाल होता है और 24 घंटे तक मान्य है। पहले से चल रही समीक्षा पूरी करें या अलग ब्राउज़र प्रोफ़ाइल खोलें।')),
         ('claim',t('How do I check my claim?','दावा कैसे जाँचें?'),t('Open My claim and say “My health insurance claim is pending.” Check the transcript and send it. You can also type your question or select the suggested example.','मेरा दावा खोलें और बोलें “मेरा स्वास्थ्य बीमा दावा लंबित है।” लिखे हुए जवाब की जाँच करके भेजें। आप टाइप भी कर सकते हैं।')),
@@ -15,6 +20,7 @@
       ] %}
       <details id="{{ key }}" {% if key=='claim' %}open{% endif %}><summary>{{ question }}{{ icon('ChevronDown',18) }}</summary><p>{{ answer }}</p>
         {% if key=='privacy' and provider %}<p>{{ t('Optional cloud classification is enabled for unfamiliar intake phrases.','अपरिचित सवालों के लिए क्लाउड सेवा चालू है।') }}</p>{% endif %}
+        {% if key=='upload' %}<a class="text-link" href="/patient/documents">{{ t('Check my documents','मेरे दस्तावेज़ जाँचें') }}{{ icon('ArrowRight',17) }}</a>{% endif %}
       </details>
       {% endfor %}
     </section>

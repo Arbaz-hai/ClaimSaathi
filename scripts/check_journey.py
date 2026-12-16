@@ -130,6 +130,26 @@ def exercise(browser, url, screenshots=None):
         raise RuntimeError(errors)
 
 
+def check_help(browser, url):
+    page = browser.new_page(base_url=url, viewport={"width": 360, "height": 760})
+    page.set_default_timeout(5000)
+    page.goto("/help")
+    search = page.locator("#help-query")
+    search.fill("REJECTED sample")
+    page.locator("#upload[open] a[href='/patient/documents']").wait_for()
+    search.fill("zzzzzz")
+    page.get_by_text("No results", exact=False).wait_for()
+    search.fill("")
+    page.locator("#claim[open]").wait_for()
+    page.locator("#voice summary").click()
+    page.locator(".language").click()
+    page.locator("html[lang=hi] #voice[open]").wait_for()
+    search.fill("कोड")
+    page.locator("#code[open]").wait_for()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -141,6 +161,7 @@ if __name__ == "__main__":
     with server_url() as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         try:
+            check_help(browser, url)
             exercise(browser, url, args.screenshots)
             print(
                 "Passed mobile intake, both live inboxes, corrections and PDF settlement."
