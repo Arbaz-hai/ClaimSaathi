@@ -248,3 +248,7 @@ async def voice(request: Request, language: Literal["hi", "en"]):
 
 
 install(app, session, change, read)
+
+if os.getenv("RENDER"):
+    from .google_login import install_google_login
+    install_google_login(app)
