@@ -36,7 +36,7 @@
     {% if error %}<p role="alert" class="wrap alert">{{ error }}</p>{% endif %}
     {% block body %}{% endblock %}
   </main>
-  <footer class="wrap footer"><span>{{ icon('ShieldCheck',17) }} {{ t('Demo workspace · Fictional records and simulated payouts','डेमो · काल्पनिक रिकॉर्ड और भुगतान') }}</span><a href="/help#privacy">{{ t('Privacy & data','गोपनीयता और डेटा') }}</a></footer>
+  <footer class="wrap footer"><span>{{ icon('ShieldCheck',17) }} {{ t('Fictional claim records. No money is transferred.','काल्पनिक दावा रिकॉर्ड। धन का हस्तांतरण नहीं होता।') }}</span><small>&copy; 2026 Arbaz</small><a href="/help#privacy">{{ t('Privacy & data','गोपनीयता और डेटा') }}</a></footer>
   {% if claim is defined and claim.stage in ['await_hospital','await_paytm'] %}
     <script src="/static/updates.js" defer data-source="/workspace/progress" data-field="revision" data-version="{{ claim.revision }}"></script>
   {% endif %}
