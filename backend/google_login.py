@@ -18,6 +18,16 @@ def install_google_login(app):
 
     @app.middleware("http")
     async def require_account(request: Request, call_next):
+        if request.method == "GET" and request.url.path == "/portfolio/privacy":
+            return HTMLResponse("""<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1">
+            <title>Privacy | Arbaz Portfolio Apps</title><main style="max-width:42rem;margin:4rem auto;padding:1rem;font:1rem/1.6 system-ui">
+            <h1>Arbaz Portfolio Apps privacy notice</h1><p>This notice covers Argus AI, Design Management Library and ClaimSaathi.
+            These apps use Google Identity Services to verify your Google account. The server receives your Google ID token,
+            verifies it and uses the account identifier to issue a secure session cookie for up to eight hours.</p>
+            <p>The apps run on Render. Requests pass through its hosting infrastructure. Project features may store activity
+            such as research runs or fictional claim steps in the application database. Use the supplied fictional records
+            in ClaimSaathi and keep personal medical and identity information out of the workspace.</p>
+            <p>For privacy questions or deletion requests, contact <a href="mailto:arbazsince2004@gmail.com">Arbaz</a>.</p></main></html>""")
         if request.url.path == "/healthz":
             return PlainTextResponse("OK")
         if request.url.path == "/auth/google" and request.method == "POST":
