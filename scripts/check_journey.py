@@ -133,8 +133,15 @@ def exercise(browser, url, screenshots=None):
 def check_help(browser, url):
     page = browser.new_page(base_url=url, viewport={"width": 360, "height": 760})
     page.set_default_timeout(5000)
-    page.goto("/help")
     search = page.locator("#help-query")
+    page.goto("/help#privacy")
+    privacy = page.locator("#privacy[open]")
+    privacy.wait_for()
+    search.fill("zzzzzz")
+    page.locator('footer a[href="/help#privacy"]').click()
+    privacy.wait_for()
+    assert search.input_value() == ""
+    page.goto("/help")
     search.fill("REJECTED sample")
     page.locator("#upload[open] a[href='/patient/documents']").wait_for()
     search.fill("zzzzzz")
