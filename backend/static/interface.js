@@ -74,6 +74,11 @@
     help.hidden = false;
     input.addEventListener("input", filterTopics);
     window.addEventListener("hashchange", openHelp);
+    // Repeating a fragment link does not fire hashchange after filtering.
+    document.querySelector('footer a[href="/help#privacy"]')?.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      if (location.hash === event.currentTarget.hash) openHelp();
+    });
     let lastOpened;
     for (const topic of topics) {
       topic.addEventListener("toggle", () => {
