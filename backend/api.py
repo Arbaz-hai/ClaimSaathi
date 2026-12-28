@@ -252,3 +252,4 @@ install(app, session, change, read)
 if os.getenv("RENDER"):
     from .google_login import install_google_login
     install_google_login(app)
+    app.state.hosted = True
