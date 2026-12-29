@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="wrap panel account">
+ <div class="kicker">{{ icon('ShieldCheck') }} ClaimSaathi</div>
+ {% if connected %}
+ <h1>{{ t('Google account connected','गूगल खाता जुड़ा है') }}</h1>
+ <p>{{ t('This sign-in lasts up to eight hours on this device.','इस डिवाइस पर लॉगिन आठ घंटे तक रहेगा।') }}</p>
+ <form method="post" action="/account/logout"><button class="btn">{{ t('Sign out','लॉग आउट') }}</button></form>
+ <a class="text-link" href="/">{{ t('Return home','होम पर लौटें') }}</a>
+ {% else %}
+ <h1>{{ t('Optional sign-in','वैकल्पिक लॉगिन') }}</h1>
+ <p>{{ t('Connect Google for this session or explore a fictional claim as a guest.','इस सत्र के लिए गूगल जोड़ें या बिना लॉगिन काल्पनिक दावा देखें।') }}</p>
+ <script src="https://accounts.google.com/gsi/client" async defer></script>
+ <div id="g_id_onload" data-client_id="{{ client_id }}" data-login_uri="{{ login_uri }}" data-auto_prompt="false" data-ux_mode="redirect"></div>
+ <div class="g_id_signin" data-type="standard"></div>
+ <a class="text-link" href="/patient/desk">{{ t('Continue as guest','बिना लॉगिन आगे बढ़ें') }}{{ icon('ArrowRight') }}</a>
+ {% endif %}
+</section>
+{% endblock %}

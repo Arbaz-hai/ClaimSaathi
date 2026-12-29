@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Staff portal · ClaimIT{% endblock %}
+{% block title %}{{ t('Staff portal','स्टाफ पोर्टल') }} · ClaimSaathi{% endblock %}
 {% macro form_fields() %}
 <input type="hidden" name="department" value="{{ register.role }}">
 <input type="hidden" name="version" value="{{ packet.version }}">
@@ -11,20 +11,20 @@
   <div class="login-wrap">
     <div class="login">
       <span class="tile mint">{{ icon('Building2',25) }}</span>
-      <h1>Staff sign-in</h1>
-      <p>Review patient files and manage claim handoffs.</p>
+      <h1>{{ t('Staff sign-in','कर्मचारी लॉगिन') }}</h1>
+      <p>{{ t('Review patient files and manage claim handoffs.','मरीज़ की फ़ाइल जाँचें और संबंधित विभाग को भेजें।') }}</p>
       <form method="post" action="{{ desk }}/login">
-        <label for="role">Department</label>
+        <label for="role">{{ t('Department','विभाग') }}</label>
         <select id="role" name="role">
-          <option value="hospital" {% if role=='hospital' %}selected{% endif %}>Hospital administration</option>
-          <option value="paytm" {% if role=='paytm' %}selected{% endif %}>Paytm payout department</option>
+          <option value="hospital" {% if role=='hospital' %}selected{% endif %}>{{ t('Hospital administration','अस्पताल प्रशासन') }}</option>
+          <option value="paytm" {% if role=='paytm' %}selected{% endif %}>{{ t('Paytm payout department','पेटीएम भुगतान विभाग') }}</option>
         </select>
-        <label for="password">Password</label>
+        <label for="password">{{ t('Password','पासवर्ड') }}</label>
         <input id="password" name="password" type="password" required maxlength="256" autocomplete="current-password">
-        <button class="btn">Sign in {{ icon('ArrowRight',18) }}</button>
+        <button class="btn">{{ t('Sign in','लॉग इन करें') }} {{ icon('ArrowRight',18) }}</button>
       </form>
       {% if demo.hospital or demo.paytm %}
-      <details class="demo-access"><summary>Local demo passwords {{ icon('ChevronDown',16) }}</summary>
+      <details class="demo-access"><summary>{{ t('Local demo passwords','स्थानीय डेमो पासवर्ड') }} {{ icon('ChevronDown',16) }}</summary>
         {% if demo.hospital %}<p>Hospital <code>HospitalDemo2048</code></p>{% endif %}
         {% if demo.paytm %}<p>Paytm <code>PaytmDemo2048</code></p>{% endif %}
       </details>
@@ -35,36 +35,45 @@
 {% else %}
 {% set hospital=register.role=='hospital' %}
 {% set ready=packet.queue==register.role %}
-{% set labels={'patient':'Patient action needed','hospital':'Hospital review','paytm':'Payout review','complete':'Settled'} %}
+{% set labels={'patient':t('Patient action needed','मरीज़ की बारी'),'hospital':t('Hospital review','अस्पताल समीक्षा'),'paytm':t('Payout review','भुगतान समीक्षा'),'complete':t('Settled','पूर्ण')} %}
 <section class="wrap workspace">
   <div class="page-title">
-    <div><div class="eyebrow">{{ icon('Building2',18) }} Staff portal</div><h1>{{ 'Hospital' if hospital else 'Paytm payout' }} desk</h1></div>
+    <div><div class="eyebrow">{{ icon('Building2',18) }} {{ t('Staff portal','स्टाफ पोर्टल') }}</div><h1>{{ t('Hospital desk','अस्पताल डेस्क') if hospital else t('Paytm payout desk','पेटीएम भुगतान डेस्क') }}</h1></div>
     <div class="desk-options">
-    {% if hospital %}<button class="btn compact" data-dialog="new-claim">{{ icon('FileText',17) }} Create claim</button>{% endif %}
+    {% if hospital %}<button class="btn compact" data-dialog="new-claim">{{ icon('FileText',17) }} {{ t('Create claim','दावा बनाएँ') }}</button>{% endif %}
     <form method="post" action="{{ desk }}/logout?role={{ 'paytm' if hospital else 'hospital' }}">
-      <button class="btn secondary compact">{{ icon('RefreshCw',16) }} Switch to {{ 'Paytm' if hospital else 'hospital' }}</button>
+      <button class="btn secondary compact">{{ icon('RefreshCw',16) }} {{ t('Switch to Paytm','पेटीएम खोलें') if hospital else t('Switch to hospital','अस्पताल खोलें') }}</button>
     </form>
     </div>
   </div>
+  <div class="metrics">
+    {% for state,en,hi in [('patient','Patient action','मरीज़ की बारी'),('hospital','Hospital review','अस्पताल समीक्षा'),('paytm','Payout review','भुगतान समीक्षा'),('complete','Settled','पूर्ण')] %}
+    {% set n=register.packets|selectattr('queue','equalto',state)|list|length %}
+    <div>{{ t(en,hi) }}<strong>{{ n }}</strong><meter aria-label="{{ t(en,hi) }}" value="{{ n }}" max="{{ register.packets|length or 1 }}"></meter></div>
+    {% endfor %}
+  </div>
   <div class="staff-layout">
-    <aside class="panel inbox" aria-label="Department notifications">
-      <div class="section-heading"><h2>{{ icon('Bell') }} Inbox</h2><span class="live" data-live role="status">Live</span></div>
-      <label class="search">{{ icon('Search',17) }}<input id="find-case" placeholder="Find a packet or patient" aria-label="Search inbox"></label>
-      <div class="filters" aria-label="Queue filters">
-        <button data-filter="all" aria-pressed="true">All {{ register.packets|length }}</button>
-        <button data-filter="ready" aria-pressed="false">To review {{ register.packets|selectattr('queue','equalto',register.role)|list|length }}</button>
-        <button data-filter="complete" aria-pressed="false">Settled</button>
+    <aside class="panel inbox" aria-label="{{ t('Department notifications','विभाग की सूचनाएँ') }}">
+      <div class="section-heading"><h2>{{ icon('Bell') }} {{ t('Inbox','इनबॉक्स') }}</h2><span class="live" data-live role="status">{{ t('Live','लाइव') }}</span></div>
+      <label class="search">{{ icon('Search',17) }}<input id="find-case" placeholder="{{ t('Find a packet or patient','फ़ाइल या मरीज़ खोजें') }}" aria-label="{{ t('Search inbox','इनबॉक्स खोजें') }}"></label>
+      <select id="order" aria-label="{{ t('Sort queue','क्रम') }}"><option value="updated">{{ t('Recently updated','हाल के अपडेट') }}</option><option value="bill">{{ t('Highest amount','सबसे बड़ी राशि') }}</option><option value="name">{{ t('Patient name','मरीज़ का नाम') }}</option></select>
+      <div class="filters"  aria-label="{{ t('Queue filters','फ़िल्टर') }}">
+        <button data-filter="all" aria-pressed="true">{{ t('All ','सभी ') }}{{ register.packets|length }}</button>
+        <button data-filter="ready" aria-pressed="false">{{ t('To review ','समीक्षा हेतु ') }}{{ register.packets|selectattr('queue','equalto',register.role)|list|length }}</button>
+        <button data-filter="patient">{{ t('With patient','मरीज़ के पास') }}</button>
+        <button data-filter="complete"  aria-pressed="false">{{ t('Settled','पूर्ण') }}</button>
       </div>
       <div class="queue" data-role="{{ register.role }}">
       {% for row in register.packets %}
-        <a href="{{ desk }}?packet={{ row.id }}#case" class="queue-item" data-state="{{ row.queue }}" {% if row.id==packet.id %}aria-current="true"{% endif %}>
+        <a href="{{ desk }}?packet={{ row.id }}#case" class="queue-item" data-state="{{ row.queue }}" data-updated="{{ row.updated }}" data-bill="{{ row.patient.bill }}" {% if row.id==packet.id %}aria-current="true"{% endif %}>
           <div class="between"><strong>{{ row.patient.member }}</strong><b>₹{{ row.patient.bill|inr }}</b></div>
           <small>{{ row.patient.id }} · {{ row.id|upper }} · {{ row.updated|ist }}</small>
-          <span class="queue-status {{ 'actionable' if row.queue==register.role }}">{{ row.message or labels[row.queue] }}</span>
+          <span class="queue-status {{ 'actionable' if row.queue==register.role }}">{{ (row.message if lang=='en' else '') or labels[row.queue] }}</span>
         </a>
       {% endfor %}
       </div>
-      <p hidden id="empty">No matching packets.</p>
+      <div class="between pager" hidden><button id="prev" class="quiet">{{ t('Previous','पिछला') }}</button><output></output><button id="next" class="quiet">{{ t('Next','अगला') }}</button></div>
+      <p hidden id="empty">{{ t('No matching packets.','कोई फ़ाइल नहीं मिली।') }}</p>
     </aside>
     <div class="stack" id="case">
       <section class="panel">
@@ -73,50 +82,54 @@
           <span class="badge {{ packet.queue }}">{{ labels[packet.queue] }}</span>
         </div>
         <h2 class="member">{{ packet.patient.member }}</h2>
-        <p>{{ packet.patient.hospital }} · Reimbursement · <b>₹{{ packet.patient.bill|inr }}</b></p>
+        <p>{{ packet.patient.hospital }} · {{ t('Reimbursement','प्रतिपूर्ति') }} · <b>₹{{ packet.patient.bill|inr }}</b></p>
+        <p>{{ t('Demo policy limit','डेमो पॉलिसी सीमा') }} · ₹{{ limit|inr }}</p>
+      </section>
+      <section class="panel"><div class="section-heading"><h2>{{ t('Packet history','फ़ाइल का इतिहास') }}</h2><button class="quiet" data-print>{{ icon('Printer',16) }}{{ t(' Print',' प्रिंट') }}</button></div>{{ history_list(history) }}</section>
+    </div>
+    <section class="panel inspector">
+        <h2>{{ t('Document review','दस्तावेज़ समीक्षा') }}</h2>
         <div class="files">
-          {% for key,label,desc in [('medical','Patient claim file','Bill, receipt and discharge summary'),('identity','Identity record','Sample patient registration')] %}
+          {% for key,label,desc in [('medical',t('Patient claim file','दावा फ़ाइल'),t('Bill, receipt and discharge summary','बिल, रसीद और डिस्चार्ज सारांश')),('identity',t('Identity record','पहचान पत्र'),t('Sample patient registration','नमूना पंजीकरण'))] %}
             <a target="_blank" rel="noopener" href="/workspace/staff/packets/{{ packet.id }}/files/{{ key }}">{{ icon('FileText',21) }}<span>{{ label }}<small>{{ desc }}</small></span>{{ icon('ArrowUpRight',17) }}</a>
           {% endfor %}
         </div>
-        {% if packet.event in ('resubmitted','recheck','identity_requested','consent_requested') %}<p class="return-note">{{ events[packet.event][0] }}</p>{% endif %}
+        {% if packet.event in ('resubmitted','recheck','identity_requested','consent_requested') %}<p class="return-note">{{ t(*events[packet.event]) }}</p>{% endif %}
         {% if ready %}
         <form method="post" action="{{ desk }}/review/{{ packet.id }}" class="actions">
-          {{ form_fields() }}<button class="btn">{{ 'Approve and forward to Paytm' if hospital else 'Confirm simulated payout' }}{{ icon('ArrowRight',18) }}</button>
-          {% if packet.active %}<button type="button" class="btn secondary" data-dialog="return-form">Request correction</button>{% endif %}
+          {{ form_fields() }}<button class="btn">{{ t('Approve and forward to Paytm','स्वीकृत करके पेटीएम को भेजें') if hospital else t('Confirm simulated payout','डेमो भुगतान की पुष्टि करें') }}{{ icon('ArrowRight',18) }}</button>
+          {% if packet.active %}<button type="button" class="btn secondary" data-dialog="return-form">{{ t('Request correction','सुधार माँगें') }}</button>{% endif %}
         </form>
-        {% elif packet.queue=='complete' %}<p class="success">{{ icon('CircleCheck',18) }} Simulated payout confirmed.</p>
-          <a class="text-link" href="/workspace/staff/packets/{{ packet.id }}/files/statement" download>{{ icon('Download',16) }} Download summary</a>
-        {% elif packet.queue=='patient' %}<p>Waiting for the patient to resubmit this packet.</p>
-        {% elif hospital %}<p class="success">{{ icon('CircleCheck',18) }} Forwarded to the Paytm payout desk.</p>
-        {% else %}<button disabled class="btn">Confirm simulated payout</button><p class="hint">Hospital approval is required before payout.</p>{% endif %}
-      </section>
-      <section class="panel"><div class="section-heading"><h2>Packet history</h2><button class="quiet" data-print>{{ icon('Printer',16) }} Print</button></div>{{ history_list(history) }}</section>
-    </div>
+        {% elif packet.queue=='complete' %}<p class="success">{{ icon('CircleCheck',18) }} {{ t('Simulated payout confirmed.','डेमो भुगतान की पुष्टि हुई।') }}</p>
+          <a class="text-link" href="/workspace/staff/packets/{{ packet.id }}/files/statement" download>{{ icon('Download',16) }} {{ t('Download summary','सारांश डाउनलोड करें') }}</a>
+        {% elif packet.queue=='patient' %}<p>{{ t('Waiting for the patient to resubmit this packet.','मरीज़ की फ़ाइल का इंतज़ार है।') }}</p>
+        {% elif hospital %}<p class="success">{{ icon('CircleCheck',18) }} {{ t('Forwarded to the Paytm payout desk.','पेटीएम को भेजा गया।') }}</p>
+        {% else %}<button disabled class="btn">{{ t('Confirm simulated payout','डेमो भुगतान की पुष्टि करें') }}</button><p class="hint">{{ t('Hospital approval is required before payout.','पहले अस्पताल की स्वीकृति चाहिए।') }}</p>{% endif %}
+    </section>
   </div>
 </section>
 {% if hospital %}
 <dialog id="new-claim" aria-labelledby="new-title">
-  <div class="dialog-head"><h2 id="new-title">Create a demo claim</h2><button class="icon-btn" data-close aria-label="Close">{{ icon('X') }}</button></div>
-  <p>Generate a fictional set of hospital records. Both desks will see the claim once the patient shares it.</p>
+  <div class="dialog-head"><h2 id="new-title">{{ t('Create a demo claim','डेमो दावा बनाएँ') }}</h2><button class="icon-btn" data-close aria-label="{{ t('Close','बंद करें') }}">{{ icon('X') }}</button></div>
+  <p>{{ t('Generate a fictional set of hospital records. Both desks will see the claim once the patient shares it.','काल्पनिक रिकॉर्ड बनाएँ। मरीज़ की अनुमति के बाद दोनों विभाग दावा देखेंगे।') }}</p>
   <form class="case-form" method="post" action="{{ desk }}/create">
-    <label>Demo patient<select name="member">{% for name in members %}<option>{{ name }}</option>{% endfor %}</select></label>
-    <label>Bill amount (₹)<input type="number" min="100" max="500000" step="1" name="amount" required value="42500"></label>
-    <button class="btn">Generate patient code {{ icon('ArrowRight',18) }}</button>
+    <label>{{ t('Demo patient','डेमो मरीज़') }}<select name="member">{% for name in members %}<option>{{ name }}</option>{% endfor %}</select></label>
+    <label>{{ t('Bill amount (₹)','बिल राशि (₹)') }}<input type="number" min="100" max="500000" step="1" name="amount" required value="42500"></label>
+    <button class="btn">{{ t('Generate patient code','मरीज़ का कोड बनाएँ') }} {{ icon('ArrowRight',18) }}</button>
   </form>
 </dialog>
 {% endif %}
 {% if ready and packet.active %}
 <dialog id="return-form">
-  <div class="dialog-head"><h2>Request correction</h2><button class="icon-btn" data-close aria-label="Close">{{ icon('X') }}</button></div>
-  <p>{{ 'Choose what the patient needs to update. Review will pause until they share this packet again.' if hospital else 'Send this claim back to the hospital for another review. Payout will pause until the hospital approves again.' }}</p>
+  <div class="dialog-head"><h2>{{ t('Request correction','सुधार माँगें') }}</h2><button class="icon-btn" data-close aria-label="{{ t('Close','बंद करें') }}">{{ icon('X') }}</button></div>
+  <p>{{ t('Choose what the patient needs to update. Review will pause until they share this packet again.','सुधार चुनें। फ़ाइल दोबारा आने तक समीक्षा रुकेगी।') if hospital else t('Send this claim back to the hospital for another review. Payout will pause until the hospital approves again.','अस्पताल से फिर समीक्षा कराएँ। स्वीकृति तक भुगतान रुकेगा।') }}</p>
   <form method="post" action="{{ desk }}/review/{{ packet.id }}">
     {{ form_fields() }}
     {% if hospital %}
-    <label class="option"><input type="radio" required name="action" value="identity_requested"> Request a fresh identity record</label>
-    <label class="option"><input type="radio" required name="action" value="consent_requested"> Ask the patient to confirm consent again</label>
+    <label class="option"><input type="radio" required name="action" value="identity_requested"> {{ t('Request a fresh identity record','नया पहचान पत्र माँगें') }}</label>
+    <label class="option"><input type="radio" required name="action" value="consent_requested"> {{ t('Ask the patient to confirm consent again','दोबारा अनुमति माँगें') }}</label>
     {% else %}<input type="hidden" name="action" value="recheck">{% endif %}
-    <button class="btn">{{ icon('CornerUpLeft',17) }} Send to {{ 'patient' if hospital else 'hospital' }}</button>
+    <button class="btn">{{ icon('CornerUpLeft',17) }} {{ t('Send to patient','मरीज़ को भेजें') if hospital else t('Send to hospital','अस्पताल को भेजें') }}</button>
   </form>
 </dialog>
 {% endif %}

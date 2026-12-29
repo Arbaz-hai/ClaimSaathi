@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import re
 import socket
 import tempfile
 import threading
@@ -61,6 +62,7 @@ def exercise(browser, url, screenshots=None):
     errors = []
     patient, hospital, paytm = (browser.new_page(base_url=url) for _ in range(3))
     for page in [patient, hospital, paytm]:
+        page.on("dialog", lambda dialog: dialog.accept())
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.set_default_timeout(12000)
     expect.set_options(timeout=12000)
@@ -88,6 +90,7 @@ def exercise(browser, url, screenshots=None):
     patient.locator("#identity-upload").set_input_files(
         "output/pdf/patient-identity-record.pdf"
     )
+    click(patient, "Send file")
     expect(patient.locator(".cw-question")).to_contain_text("does not match")
     capture(patient, "mobile-mismatch")
 
@@ -150,6 +153,58 @@ def check_help(browser, url):
     page.close()
 
 
+def check_workspace(browser, url):
+    page = browser.new_page(base_url=url, reduced_motion="reduce")
+    page.set_default_timeout(6000)
+    for route in [
+        "/",
+        "/patient/desk",
+        "/patient/documents",
+        "/help",
+        "/workspace/staff/desk",
+    ]:
+        for language in ["en", "hi"]:
+            response = page.goto(f"{route}?lang={language}")
+            assert (
+                response.ok and page.locator("html").get_attribute("lang") == language
+            )
+            page.evaluate("document.fonts.ready")
+            for width in [320, 390, 768, 1024, 1366]:
+                page.set_viewport_size({"width": width, "height": 850})
+                assert page.evaluate(
+                    "document.documentElement.scrollWidth <= innerWidth"
+                ), (route, language, width)
+    page.fill("#password", "incorrect")
+    page.click(".login button")
+    expect(page.locator(".alert")).to_contain_text("गलत")
+    page.fill("#password", "test-hospital")
+    page.click(".login button")
+    expect(page.locator(".inbox")).to_contain_text("इनबॉक्स")
+    page.click(".language")
+    expect(page.locator(".inbox")).to_contain_text("Inbox")
+    page.once("dialog", lambda prompt: prompt.dismiss())
+    page.click(".inspector form button.btn:first-of-type")
+    expect(page.locator("#case .badge")).to_have_text("Hospital review")
+    page.close()
+
+    page = browser.new_page(base_url=url, viewport={"width": 390, "height": 800})
+    page.set_default_timeout(6000)
+    page.goto("/patient/desk")
+    click(page, "Check my documents")
+    upload = page.locator("#identity-upload")
+    upload.set_input_files(
+        {"name": "big.pdf", "mimeType": "application/pdf", "buffer": bytes(65537)}
+    )
+    expect(page.locator("#send-file")).to_be_disabled()
+    upload.set_input_files("output/pdf/patient-identity-record.pdf")
+    expect(page.locator("#sample-preview")).to_have_attribute(
+        "href", re.compile("^blob:")
+    )
+    click(page, "Send file")
+    expect(page.locator(".upload-confirmed")).to_be_visible()
+    page.close()
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -161,6 +216,7 @@ if __name__ == "__main__":
     with server_url() as url, sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
         try:
+            check_workspace(browser, url)
             check_help(browser, url)
             exercise(browser, url, args.screenshots)
             print(

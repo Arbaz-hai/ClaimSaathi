@@ -1,29 +1,49 @@
 {% extends "base.html" %}
 {% block body %}
-<section class="hero">
-  <div class="wrap hero-inner">
-    <div class="hero-copy">
-      <h1>{{ t('Your claim,','आपका दावा,') }}<br><em>{{ t('in your voice.','आपकी आवाज़।') }}</em></h1>
-      <p>{{ t('Find out what’s holding up your health insurance claim and what to do next, in English or Hindi.', 'जानें आपका स्वास्थ्य बीमा दावा कहाँ रुका है और आगे क्या करना है। हिंदी या अंग्रेज़ी में बात करें।') }}</p>
-      {% if claim.questions %}
-      <div class="actions hero-actions">
-        <button type="button" class="btn" data-talk="voice">{{ icon('Mic',21) }}{{ t('Start speaking','बोलना शुरू करें') }}</button>
-        <button type="button" class="btn secondary" data-talk="text">{{ icon('Keyboard',21) }}{{ t('Type instead','लिखकर पूछें') }}</button>
-      </div>
-      <noscript><a class="btn" href="/patient/desk">{{ t('Open claim','दावा खोलें') }}</a></noscript>
-      {% else %}
-      <a href="/patient/desk" class="btn">{{ t('View claim status','दावे की स्थिति देखें') }}{{ icon('ArrowRight') }}</a>
-      {% endif %}
-    </div>
+<section class="intro">
+ <div class="wrap split">
+  <div>
+   <div class="kicker">{{ icon('HeartPulse',20) }} {{ t('Health insurance • Interactive demo','स्वास्थ्य बीमा • डेमो') }}</div>
+   <h1>{{ t('Healthcare Claims.','स्वास्थ्य बीमा दावे।') }}<br><span>{{ t('Simplified.','अब आसान।') }}</span></h1>
+   <p>{{ t('Navigate health insurance claims with intelligent assistance, transparent tracking, and step-by-step guidance.','स्मार्ट सहायता और आसान निर्देशों के साथ अपने स्वास्थ्य बीमा दावे का हर चरण समझें।') }}</p>
+   <div class="actions">
+    <a class="btn" href="/patient/desk">{{ t('Start Your Claim','दावा शुरू करें') if claim.can_open else t('Continue Claim','आगे बढ़ें') }}{{ icon('ArrowRight',18) }}</a>
+    <a class="btn secondary" href="/patient/desk#track">{{ icon('Search',17) }}{{ t('Track Existing Claim','दावे की स्थिति') }}</a>
+   </div>
+   <small>{{ t('Fictional records only. No real payments.','केवल काल्पनिक रिकॉर्ड। कोई असली भुगतान नहीं।') }}</small>
   </div>
+  <article class="preview panel">
+    <img class="seal" src="/static/mark.svg" alt="">
+    <div class="kicker">{{ icon('Files') }} {{ t('Claim preview','दावे की झलक') }} · {{ member.id }}</div>
+    <h2>{{ t(*stages[claim.stage]) }}</h2>
+    {{ progress() }}
+    <details open><summary>{{ icon('FileText') }} {{ t('Document checklist','दस्तावेज़ सूची') }} {{ icon('ChevronDown',16) }}</summary>{{ documents() }}</details>
+    <div class="assist">{{ icon('AudioLines') }} {{ t('Claim assistant','दावा सहायक') }}
+    {% if claim.questions %}<button class="quiet" data-talk="voice">{{ icon('Mic',17) }}{{ t('Speak','बोलें') }}</button><button class="quiet" data-talk="text">{{ icon('Keyboard',17) }}{{ t('Type','लिखें') }}</button>
+    {% else %}<a class="text-link" href="/patient/desk#assistant">{{ t('Next steps','अगला कदम') }}</a>{% endif %}</div>
+  </article>
+ </div>
 </section>
-<section class="wrap shortcuts">
-  <div class="section-heading"><h2>{{ t('Quick access','त्वरित पहुँच') }}</h2></div>
-  <div class="shortcut-grid">
-    <a href="/patient/desk"><span class="tile mint">{{ icon('ClipboardList',24) }}</span><div><h3>{{ t('My claim','मेरा दावा') }}</h3><p>{{ member.id }} · {{ t(*stages[claim.stage]) }}</p></div>{{ icon('ChevronRight') }}</a>
-    <a href="/patient/documents"><span class="tile sand">{{ icon('FolderOpen',24) }}</span><div><h3>{{ t('Documents','दस्तावेज़') }}</h3><p>{{ t('View and attach files','फ़ाइल देखें और जोड़ें') }}</p></div>{{ icon('ChevronRight') }}</a>
-    <a href="/help"><span class="tile sky">{{ icon('CircleHelp',25) }}</span><div><h3>{{ t('Help centre','सहायता') }}</h3><p>{{ t('Answers to common questions','अक्सर पूछे गए सवाल') }}</p></div>{{ icon('ChevronRight') }}</a>
-  </div>
+<section class="wrap shortcuts" id="how">
+ <div class="kicker">01 / {{ t('How it works','प्रक्रिया') }}</div>
+ <h2>{{ t('From paperwork to payout review','कागज़ों से भुगतान समीक्षा तक') }}</h2>
+ <div class="shortcut-grid">
+ {% for path,ic,en,hi,a,b in [
+ ('/patient/desk','ClipboardList','Open your claim','दावा खोलें','Use a hospital code or explore the sample case.','अस्पताल का कोड डालें या उदाहरण चुनें।'),
+ ('/patient/documents','Files','Check your files','फ़ाइलें जाँचें','Review the bill, receipt, discharge summary and sample ID.','बिल, रसीद, डिस्चार्ज सारांश और नमूना पहचान देखें।'),
+ ('/patient/desk#track','History','Follow the review','समीक्षा देखें','Give permission to share, then follow each decision.','अनुमति देकर हर निर्णय की स्थिति देखें।')] %}
+ <a href="{{ path }}"><span class="tile sky">{{ icon(ic,23) }}</span><div><h3>{{ t(en,hi) }}</h3><p>{{ t(a,b) }}</p></div>{{ icon('ChevronRight',16) }}</a>
+ {% endfor %}
+ </div>
+</section>
+<section class="wrap answers" id="features">
+ <div><div class="kicker">02 / {{ t('Features & FAQ','सुविधाएँ और सवाल') }}</div><h2>{{ t('Where claims get stuck','दावे कहाँ अटकते हैं') }}</h2><a href="/help" class="text-link">{{ t('Explore the help centre','सहायता केंद्र देखें') }} {{ icon('ArrowRight',16) }}</a></div>
+ <div>{% for en,hi,a,b in [
+ ('Missing paperwork?','दस्तावेज़ अधूरे हैं?','Open Documents to see which records are on file. Attach only the fictional ID for this case.','दस्तावेज़ में सूची देखें। केवल इसी दावे की काल्पनिक पहचान जोड़ें।'),
+ ('Can AI approve a claim?','क्या एआई दावा मंज़ूर करता है?','No. Speak or type in Hindi or English for guidance. Staff review each decision.','नहीं। हिंदी या अंग्रेज़ी में बोलकर या लिखकर सहायता लें। निर्णय कर्मचारी लेते हैं।'),
+ ('Who has my claim?','मेरा दावा किसके पास है?','Track Claim shows when the hospital or payout desk takes over and when you need to respond.','स्थिति में देखें कि फ़ाइल किस विभाग में है और आपको कब जवाब देना है।'),
+ ('What should I keep private?','क्या निजी रखें?','Never upload personal documents or speak real health details. Keep your hospital code private.','निजी दस्तावेज़ या स्वास्थ्य जानकारी न दें। अस्पताल का कोड गुप्त रखें।')] %}
+ <details {% if loop.first %}open{% endif %}><summary>{{ t(en,hi) }}{{ icon('ChevronDown',18) }}</summary><p>{{ t(a,b) }}</p></details>{% endfor %}</div>
 </section>
 {% if claim.questions %}
 <dialog id="talk" aria-labelledby="talk-title">

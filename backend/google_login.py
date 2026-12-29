@@ -49,21 +49,28 @@ def install_google_login(app):
             response.delete_cookie(cookie, secure=True, httponly=True)
             return response
         if request.url.path == "/account" and request.method == "GET":
+            from .pages import templates
+
             try:
                 sessions.loads(request.cookies.get(cookie, ""), max_age=28800)
+                connected = True
             except BadSignature:
-                pass
-            else:
-                return HTMLResponse("""<meta name="viewport" content="width=device-width,initial-scale=1">
-                <title>Account</title><main style="margin:15vh auto;padding:2rem;max-width:30rem;font:1rem system-ui">
-                <h1>Google account connected</h1><p>This sign-in lasts up to eight hours on this device.</p>
-                <form method="post" action="/account/logout"><button>Sign out</button></form>
-                <a href="/">Return to app</a></main>""", headers={"Cache-Control": "no-store"})
-            return HTMLResponse(f"""<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1">
-            <title>Sign in | ClaimSaathi</title><main style="margin:15vh auto;padding:2rem;max-width:30rem;font:1rem system-ui">
-            <h1>ClaimSaathi</h1><p>Explore a fictional insurance claim.</p>
-            <p>Sign in for this session only. You can also use the app as a guest.</p>
-            <script src="https://accounts.google.com/gsi/client" async defer></script>
-            <div id="g_id_onload" data-client_id="{client_id}" data-login_uri="{os.environ['RENDER_EXTERNAL_URL']}/auth/google" data-auto_prompt="false" data-ux_mode="redirect"></div>
-            <div class="g_id_signin" data-type="standard"></div><p><a href="/">Continue as guest</a></p></main></html>""", headers={"Cache-Control": "no-store"})
+                connected = False
+            lang = request.query_params.get("lang", request.cookies.get("claim_language"))
+            lang = "hi" if lang == "hi" else "en"
+            page = templates.TemplateResponse(
+                request,
+                "account.html",
+                {
+                    "lang": lang,
+                    "t": lambda en, hi: hi if lang == "hi" else en,
+                    "section": "account",
+                    "connected": connected,
+                    "client_id": client_id,
+                    "login_uri": os.environ["RENDER_EXTERNAL_URL"] + "/auth/google",
+                },
+                headers={"Cache-Control": "no-store"},
+            )
+            page.set_cookie("claim_language", lang, samesite="lax", max_age=31536000)
+            return page
         return await call_next(request)

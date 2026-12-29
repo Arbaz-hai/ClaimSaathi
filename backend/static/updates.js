@@ -22,7 +22,9 @@
           document.querySelector("dialog[open]") ||
           document.querySelector("#find-case:focus")
         ) {
-          if (indicator) indicator.textContent = "New update";
+          if (indicator)
+            indicator.textContent =
+              document.documentElement.lang === "hi" ? "नई सूचना" : "New update";
           return;
         }
         const url = new URL(location.href);

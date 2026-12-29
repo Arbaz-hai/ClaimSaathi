@@ -48,10 +48,15 @@
   </form>
   <form method="post" enctype="multipart/form-data" action="/patient/document">
     {{ fields() }}
-    <label class="btn secondary file-picker">{{ icon('Upload',18) }}{{ t('Upload file','फ़ाइल चुनें') }}
+    <label class="btn secondary file-picker">{{ icon('Upload',18) }}{{ t('Drop or choose a sample file','नमूना फ़ाइल यहाँ छोड़ें या चुनें') }}
       <input type="file" id="identity-upload" name="document" accept=".pdf,.txt" required>
     </label>
-    <noscript><button class="btn">{{ t('Send file','फ़ाइल भेजें') }}</button></noscript>
+    <small>PDF / TXT · 64 KiB</small>
+    <output for="identity-upload" aria-live="polite"></output>
+    <div class="file-check" role="status"></div>
+    <a class="text-link" hidden id="sample-preview" href="/workspace/sample" target="_blank" rel="noopener">{{ t('View matching sample','मिलता हुआ नमूना देखें') }}{{ icon('Eye',16) }}</a>
+    <progress hidden aria-label="{{ t('Uploading','अपलोड हो रहा है') }}"></progress>
+    <button class="btn" id="send-file">{{ t('Send file','फ़ाइल भेजें') }}</button>
   </form>
 </div>
 <p class="hint">{{ t('Use the fictional sample only.','केवल काल्पनिक नमूना चुनें।') }} <a href="/workspace/sample" download>{{ t('Get sample ID','नमूना लें') }} {{ icon('Download',14) }}</a></p>
@@ -62,7 +67,7 @@
 <ol class="steps">
   {% for item in [('Documents','दस्तावेज़'),('Permission','अनुमति'),('Hospital','अस्पताल'),('Payout','भुगतान')] %}
   <li class="{{ 'done' if loop.index0<current else 'now' if loop.index0==current }}" {% if loop.index0==current %}aria-current="step"{% endif %}>
-    <span>{{ icon('Check',16) if loop.index0<current else loop.index }}</span>{{ t(*item) }}
+    <a href="{{ ['/patient/documents','/patient/desk#assistant','/patient/desk#track','/patient/desk#track'][loop.index0] }}"><span>{{ icon('Check',16) if loop.index0<current else loop.index }}</span>{{ t(*item) }}</a>
   </li>
   {% endfor %}
 </ol>

@@ -68,6 +68,25 @@ STAGES = {
 templates.env.globals.update(events=EVENTS, stages=STAGES, desk=DESK)
 
 
+ERRORS_HI = {
+    "Incorrect department password.": "विभाग का पासवर्ड गलत है।",
+    "Packet unavailable. Showing your current queue.": "फ़ाइल उपलब्ध नहीं है। वर्तमान सूची देखें।",
+    "This packet has already changed.": "फ़ाइल बदल गई है। दोबारा जाँचें।",
+    "This packet is waiting for a different reviewer.": "फ़ाइल दूसरे समीक्षक के पास है।",
+    "This record changed. Review the latest version before continuing.": "रिकॉर्ड बदल गया। पहले नया रिकॉर्ड जाँचें।",
+    "Your active department changed. Review the signed-in account.": "विभाग बदल गया। अपना खाता जाँचें।",
+    "Review the corrected packet version before approval.": "मंज़ूरी से पहले संशोधित फ़ाइल जाँचें।",
+    "This department cannot request that correction.": "यह विभाग यह सुधार नहीं माँग सकता।",
+    "Corrections require an active patient session.": "सुधार के लिए मरीज़ का सत्र चालू होना चाहिए।",
+    "Sign in to a department account.": "विभाग के खाते से लॉग इन करें।",
+    "Select a demo patient and an amount from ₹100 to ₹5,00,000.": "डेमो मरीज़ और ₹100 से ₹5,00,000 तक की राशि चुनें।",
+    "Case changed. Refresh to continue.": "दावा बदल गया है। पेज फिर खोलें।",
+    "Refresh to open a sample session.": "नमूना खोलने के लिए पेज फिर खोलें।",
+    "This action does not apply to this step.": "इस चरण में यह विकल्प उपलब्ध नहीं है।",
+    "Your packet is waiting for department review.": "फ़ाइल विभाग की समीक्षा के लिए लंबित है।",
+}
+
+
 def install(app, session, change, read):
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     app.mount(
@@ -85,11 +104,12 @@ def install(app, session, change, read):
             section + ".html",
             {
                 "claim": state,
+                "limit": CASE["policy_limit"],
                 "member": state["case"] or CASE,
                 "lang": lang,
                 "t": lambda en, hi: hi if lang == "hi" else en,
                 "section": section,
-                "error": error,
+                "error": ERRORS_HI.get(error, error) if lang == "hi" else error,
                 "latest": latest,
                 "listen": request.query_params.get("listen") == "1",
                 "provider": bool(
@@ -225,22 +245,29 @@ def install(app, session, change, read):
             r: not os.getenv(f"CLAIMIT_{r.upper()}_PASSWORD")
             for r in ("hospital", "paytm")
         }
-        return templates.TemplateResponse(
+        lang = request.query_params.get("lang", request.cookies.get("claim_language"))
+        lang = "hi" if lang == "hi" else "en"
+        page = templates.TemplateResponse(
             request,
             "staff.html",
             {
                 "register": workspace,
                 "packet": packet,
-                "error": error,
+                "error": ERRORS_HI.get(error, error) if lang == "hi" else error,
                 "role": role,
                 "demo": demo,
                 "members": MEMBERS,
+                "limit": CASE["policy_limit"],
                 "history": register.history(packet["id"]) if packet else [],
                 "section": "staff",
-                "lang": "en",
-                "t": lambda en, hi: en,
+                "lang": lang,
+                "t": lambda en, hi: hi if lang == "hi" else en,
             },
         )
+
+        if lang != request.cookies.get("claim_language"):
+            page.set_cookie("claim_language", lang, samesite="lax", max_age=31536000)
+        return page
 
     @app.get(DESK)
     def desk(
@@ -299,14 +326,15 @@ def install(app, session, change, read):
             or not (case := access.preview(code))
         ):
             return RedirectResponse(DESK, status_code=303)
+        lang = "hi" if request.cookies.get("claim_language") == "hi" else "en"
         result = templates.TemplateResponse(
             request,
             "issued.html",
             {
                 "register": True,
                 "section": "staff",
-                "lang": "en",
-                "t": lambda en, hi: en,
+                "lang": lang,
+                "t": lambda en, hi: hi if lang == "hi" else en,
                 "case": case,
                 "code": code,
             },
